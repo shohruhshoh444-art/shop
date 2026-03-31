@@ -33,13 +33,12 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        // Действия для Админа (30) и Модератора (20)
                         'actions' => [
                             'index',
                             'blog',
                             'logout',
                             'orders',
-                            'order', // Добавлено 'order' (единственное число)
+                            'order', 
                             'catagory',
                             'category',
                             'product',
@@ -48,12 +47,10 @@ class SiteController extends Controller
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            // Роль должна быть 20 или выше
                             return !Yii::$app->user->isGuest && Yii::$app->user->identity->role >= 20;
                         }
                     ],
                     [
-                        // Только для Админа (30)
                         'actions' => ['users', 'update-role', 'admin'],
                         'allow' => true,
                         'roles' => ['@'],
@@ -216,7 +213,6 @@ class SiteController extends Controller
 
     public function actionOrder($del = null)
     {
-        // 1. O'chirish qismi
         if ($del !== null) {
             $order = \common\models\Order::findOne($del);
             if ($order) {
@@ -229,7 +225,6 @@ class SiteController extends Controller
             return $this->redirect(['order']);
         }
 
-        // 2. Ro'yxatni olish qismi
         $orders = \common\models\Order::find()->orderBy(['id' => SORT_DESC])->all();
 
         return $this->render('order', [
@@ -245,9 +240,8 @@ class SiteController extends Controller
     {
         $model = \common\models\Order::findOne($id);
         if ($model) {
-            $model->status = (int)$status; // Qiymatni son ko'rinishiga o'tkazamiz
+            $model->status = (int)$status; 
 
-            // validate(false) - tekshiruvlarni chetlab o'tib saqlash uchun
             if ($model->save(false)) {
                 Yii::$app->session->setFlash('success', "Status o'zgardi!");
             } else {
